@@ -36,8 +36,20 @@ import androidx.compose.ui.unit.dp
 import com.example.testing.ui.theme.TestingTheme
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.Button
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import kotlinx.serialization.Serializable
 
+@Serializable
+object Home
 
+@Serializable
+object MessagesPage
 
 data class Message (val author: String, val body: String)
 class MainActivity : ComponentActivity() {
@@ -46,9 +58,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             TestingTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
-//                    MessageCard(Message("Android", "Jetpack Compose")
-                    Conversation(SampleData.conversationSample)
+                Surface(modifier = Modifier
+                    .fillMaxSize()
+
+                ) {
+                    MyAppNavHost()
 
                 }
             }
@@ -57,8 +71,41 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
+fun MyAppNavHost(
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController(),
+) {
+    NavHost(
+        modifier = modifier,
+        navController = navController,
+        startDestination = Home
+    ) {
+        composable<Home> {
+            HomeScreen(
+                onNavigateToMessages = {
+                    navController.navigate(MessagesPage)
+                }
+            )
+        }
+
+        composable<MessagesPage> {
+            Conversation(messages = SampleData.conversationSample)
+        }
+    }
+}
+@Preview(name = "MainPreview")
+@Composable
+fun PreviewNav(){
+    MyAppNavHost()
+}
+@Composable
 fun Conversation(messages: List<Message>){
-    LazyColumn {
+
+    LazyColumn (
+        modifier = Modifier
+            .safeDrawingPadding()
+            .padding(10.dp)
+    ){
         items(messages){ message ->
             MessageCard(message)
         }
@@ -69,6 +116,23 @@ fun Conversation(messages: List<Message>){
 fun PreviewConversation(){
     TestingTheme {
         Conversation(SampleData.conversationSample)
+    }
+}
+
+@Composable
+fun HomeScreen(onNavigateToMessages: () -> Unit) {
+
+    Column (
+        modifier = Modifier
+            .safeDrawingPadding()
+            .padding(10.dp)
+
+    ){
+        MessageCard(Message( "Samuel", "Sim, eu que fiz, olha que legal!"))
+
+        Button(onClick = onNavigateToMessages) {
+            Text("Ver lista de mensagens")
+        }
     }
 }
 @Composable
